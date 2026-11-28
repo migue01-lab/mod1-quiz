@@ -1,1 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparisons: as... as / not as... as</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --correct-bg: #dcfce7;
+      --correct-border: #22c55e;
+      --correct-text: #166534;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #ef4444;
+      --wrong-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 2rem 1rem;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--muted);
+    }
+
+    .score-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      margin-bottom: 1.5rem;
+    }
+
+    .score-bar span {
+      font-weight: 600;
+    }
+
+    .reset-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .reset-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .question-header {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eef2ff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background-color: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      background-color: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .feedback {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.correct {
+      background-color: var(--correct-bg);
+      color: var(--correct-text);
+      border-left: 4px solid var(--correct-border);
+    }
+
+    .feedback.wrong {
+      background-color: var(--wrong-bg);
+      color: var(--wrong-text);
+      border-left: 4px solid var(--wrong-border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Comparisons: <em>as... as</em> &amp; <em>not as... as</em></h1>
+      <p>Choose the correct option to complete each sentence. Instant feedback appears after every answer.</p>
+    </header>
+
+    <div class="score-bar">
+      <span>Score: <strong id="score">0</strong> / 10</span>
+      <button class="reset-btn" onclick="resetQuiz()">Reset Activity</button>
+    </div>
+
+    <div id="quiz-container"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. My new smartphone is _______ my old one; both take great photos.",
+        options: ["as good as", "as better as", "not as good"],
+        answer: 0,
+        explanation: "Use 'as + base adjective + as' (as good as) to show two things are equal. Never use a comparative ('better') between 'as... as'."
+      },
+      {
+        q: "2. Today isn't _______ yesterday. Yesterday was 35°C, and today is only 24°C.",
+        options: ["as hot", "as hot as", "as hotter as"],
+        answer: 1,
+        explanation: "When comparing two things (today vs. yesterday), you must include the second 'as': 'isn't as hot as'."
+      },
+      {
+        q: "3. He runs very quickly, but he is _______ his older brother.",
+        options: ["not as fast as", "not as faster as", "as not fast as"],
+        answer: 0,
+        explanation: "The negative structure is 'not as + adjective + as' (not as fast as)."
+      },
+      {
+        q: "4. Learning English grammar is _______ learning pronunciation—both require practice.",
+        options: ["as important than", "as important as", "more important as"],
+        answer: 1,
+        explanation: "Pair 'as' with 'as' (not 'than') when showing equality: 'as important as'."
+      },
+      {
+        q: "5. This hotel room is comfortable, though it's _______ the one we stayed in last year.",
+        options: ["not as spacious", "not as spacious as", "not spacious as"],
+        answer: 1,
+        explanation: "Both 'as' words are required around the adjective: 'not as spacious as'."
+      },
+      {
+        q: "6. Both laptops cost $900. The silver laptop is _______ the black one.",
+        options: ["as expensive as", "as more expensive as", "not as expensive as"],
+        answer: 0,
+        explanation: "Since both cost $900, they are equal in price: 'as expensive as' (using the base adjective 'expensive')."
+      },
+      {
+        q: "7. She speaks Spanish _______ a native speaker because she lived in Madrid for ten years.",
+        options: ["as fluent as", "as fluently as", "as more fluently as"],
+        answer: 1,
+        explanation: "Because it modifies the verb 'speaks', use the adverb 'fluently': 'as fluently as'."
+      },
+      {
+        q: "8. The movie was a bit disappointing; it was _______ the book.",
+        options: ["not as interesting than", "as interesting not as", "not as interesting as"],
+        answer: 2,
+        explanation: "'Not as interesting as' correctly shows that the movie had less interest than the book."
+      },
+      {
+        q: "9. Please drive carefully! The roads are icy, so we can't go _______ we usually do.",
+        options: ["as fast as", "as faster as", "as fast than"],
+        answer: 0,
+        explanation: "'As fast as' uses the base adverb 'fast' to compare how quickly we drive now versus usually."
+      },
+      {
+        q: "10. Sarah is 1.70 m tall and Alex is 1.70 m tall. Sarah is _______ Alex.",
+        options: ["not as tall as", "as tall as", "as taller as"],
+        answer: 1,
+        explanation: "They have the exact same height, so 'as tall as' is the correct comparison."
+      }
+    ];
+
+    let score = 0;
+    const quizContainer = document.getElementById("quiz-container");
+    const scoreDisplay = document.getElementById("score");
+
+    function renderQuiz() {
+      score = 0;
+      scoreDisplay.textContent = score;
+      quizContainer.innerHTML = "";
+
+      questions.forEach((item, qIndex) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+
+        const title = document.createElement("div");
+        title.className = "question-header";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        const feedbackDiv = document.createElement("div");
+        feedbackDiv.className = "feedback";
+
+        item.options.forEach((optText, optIndex) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.textContent = optText;
+
+          btn.onclick = () => {
+            const allBtns = optionsDiv.querySelectorAll("button");
+            allBtns.forEach(b => (b.disabled = true));
+
+            if (optIndex === item.answer) {
+              btn.classList.add("correct");
+              score++;
+              scoreDisplay.textContent = score;
+              feedbackDiv.className = "feedback show correct";
+              feedbackDiv.innerHTML = `<strong>Correct!</strong> ${item.explanation}`;
+            } else {
+              btn.classList.add("wrong");
+              allBtns[item.answer].classList.add("correct");
+              feedbackDiv.className = "feedback show wrong";
+              feedbackDiv.innerHTML = `<strong>Incorrect.</strong> The right answer is <em>"${item.options[item.answer]}"</em>. ${item.explanation}`;
+            }
+          };
+
+          optionsDiv.appendChild(btn);
+        });
+
+        card.appendChild(optionsDiv);
+        card.appendChild(feedbackDiv);
+        quizContainer.appendChild(card);
+      });
+    }
+
+    function resetQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
 
